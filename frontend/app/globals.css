@@ -1,0 +1,18 @@
+@import "tailwindcss"; 
+
+:root {
+  --background: #2b1055;
+  --foreground: #ffffff;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  /* Substitua 'background-login.jpg' pelo nome do seu arquivo em /public */
+  background-image: url('/background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+}

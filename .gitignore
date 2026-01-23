@@ -2,6 +2,19 @@
 
 # dependencies
 /node_modules
+/frontend/.next
+/frontend/node_modules
+/backend/node_modules
+/frontend/package-lock.json
+/backend/package-lock.json
+/frontend/package.json
+/backend/package.json
+/frontend/tsconfig.json
+/backend/tsconfig.json
+/frontend/eslint.config.mjs
+/backend/eslint.config.mjs
+/frontend/prettier.config.mjs
+/backend/prettier.config.mjs
 /.pnp
 .pnp.*
 .yarn/*
