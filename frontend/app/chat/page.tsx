@@ -10,7 +10,7 @@ import ChatArea from '../../components/chat/ChatArea';
 import Notification from '../../components/chat/Notification';
 import ReconectingBanner from '../../components/chat/ReconectingBanner';
 import { chatStyles } from '../../components/ui/styles';
-import { User } from '@/lib/types/user';
+import { User } from '../../lib/types/user';
 
 interface NotificationData {
   from: {

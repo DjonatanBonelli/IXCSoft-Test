@@ -1,6 +1,6 @@
 'use client';
 
-import { User } from "@/lib/types/user";
+import { User } from "../../lib/types/user";
 
 export default function UserList({
   users,

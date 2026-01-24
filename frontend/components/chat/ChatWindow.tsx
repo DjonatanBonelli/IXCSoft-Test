@@ -6,7 +6,7 @@ import { useAuth } from '../../app/providers/AuthProvider';
 import { getToken } from '../../lib/socket/api';
 import MessageList from './MessageList';
 import ChatInput from './ChatInput';
-import { Message } from '@/lib/types/message';
+import { Message } from '../../lib/types/message';
 
 interface Props {
   toUserId: string;

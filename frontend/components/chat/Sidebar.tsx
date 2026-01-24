@@ -2,7 +2,7 @@
 
 import UserList from './UserList';
 import { chatStyles } from '../ui/styles';
-import { User } from '@/lib/types/user';
+import { User } from '../../lib/types/user';
 
 interface SidebarProps {
   users: User[];

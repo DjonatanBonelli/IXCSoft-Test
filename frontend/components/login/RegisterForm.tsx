@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RegisterInput, registerSchema } from "@/lib/validators/auth";
+import { RegisterInput, registerSchema } from "../../lib/validators/auth";
 import { criarUsuario } from "../../lib/api/auth/registerHandler";
 import { authButton } from "../ui/styles";
 import { User, AtSign, Lock, ArrowRight } from "lucide-react";

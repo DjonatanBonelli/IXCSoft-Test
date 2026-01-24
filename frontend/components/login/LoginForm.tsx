@@ -7,7 +7,7 @@ import { loginUsuario } from "../../lib/api/auth/loginHandler";
 import { useAuth } from '../../app/providers/AuthProvider';
 import { AuthField } from "./AuthInput";
 import { AtSign, Lock } from "lucide-react"; 
-import { loginSchema, LoginInput } from "@/lib/validators/auth"; 
+import { loginSchema, LoginInput } from "../../lib/validators/auth"; 
 
 export default function LoginForm() {
   const router = useRouter();
