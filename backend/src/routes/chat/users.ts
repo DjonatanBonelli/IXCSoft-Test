@@ -1,11 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { getAllUsers } from '../../services/user.service';
-import passport from 'passport';
 import { onlineUsers } from '../../sockets';
 
 const router = Router();
-
-router.use(passport.authenticate('jwt', { session: false }));
 
 // Busca todos os usuários
 router.get('/', async (req: Request, res: Response) => {

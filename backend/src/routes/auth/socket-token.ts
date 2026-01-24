@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
-import passport from '../../auth/passport';
 
 export const socketToken = [
-  passport.authenticate('jwt', { session: false }),
   (req: Request & { user?: any; cookies?: any }, res: Response) => {
     try {
 

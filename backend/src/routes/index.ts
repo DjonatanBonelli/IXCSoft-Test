@@ -7,7 +7,6 @@ import { logout } from './auth/logout';
 import messagesRouter from './chat/messages';
 import usersRouter from './chat/users';
 import passport from 'passport';
-
 const router = Router();
 
 router.get('/', (req: Request, res: Response) => {
@@ -16,13 +15,13 @@ router.get('/', (req: Request, res: Response) => {
 
 router.post("/login", login);
 router.post("/register", register);
+
+router.use(passport.authenticate('jwt', { session: false }));
+
 router.post("/auth/logout", logout);
-router.get(
-  '/auth/me',
-  passport.authenticate('jwt', { session: false }),
-  me
-);
+router.get('/auth/me', me);
 router.get("/auth/socket-token", ...socketToken);
+
 router.use("/chat/messages", messagesRouter);
 router.use("/chat/users", usersRouter);
 

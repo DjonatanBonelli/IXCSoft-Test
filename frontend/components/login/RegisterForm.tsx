@@ -1,8 +1,11 @@
 "use client";
+
 import { useState } from "react";
+import { RegisterInput, registerSchema } from "@/lib/validators/auth";
 import { criarUsuario } from "../../lib/api/auth/registerHandler";
-import { authInput, authButton } from "../ui/styles";
-import { User, AtSign, Lock, ArrowRight } from "lucide-react"; 
+import { authButton } from "../ui/styles";
+import { User, AtSign, Lock, ArrowRight } from "lucide-react";
+import { AuthField } from "./AuthInput"; 
 
 export default function RegisterForm() {
   const [name, setName] = useState("");
@@ -10,68 +13,67 @@ export default function RegisterForm() {
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState("");
 
+  const [errors, setErrors] = useState<Partial<Record<keyof RegisterInput, string>>>({});
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
+    setStatus("");
+  
+    const validation = registerSchema.safeParse({ name, username, password });
+  
+    if (!validation.success) {
+      const formattedErrors: Partial<Record<keyof RegisterInput, string>> = {};
+      
+      validation.error.issues.forEach((issue) => {
+        const field = issue.path[0] as keyof RegisterInput;
+        formattedErrors[field] = issue.message;
+      });
+  
+      setErrors(formattedErrors);
+      return;
+    }
+
     await criarUsuario(name, username, password, setStatus);
-    setName(""); 
-    setUsername(""); 
-    setPassword("");
+    
+    if (status.includes("sucesso")) {
+      setName(""); 
+      setUsername(""); 
+      setPassword("");
+    }
   };
 
   return (
     <div className="flex flex-col w-full">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-bold text-gray-600 ml-1 tracking-wider">
-            Nome Completo
-          </label>
-          <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 size-4" />
-            <input 
-              type="text" 
-              placeholder="Ex: João Silva" 
-              className={`${authInput} pl-10`} 
-              value={name} 
-              onChange={e => setName(e.target.value)} 
-              required 
-            />
-          </div>
-        </div>
+        <AuthField
+          label="Nome Completo"
+          icon={User}
+          placeholder="Ex: João Silva"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={errors.name}
+        />
 
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-bold text-gray-600 ml-1 tracking-wider">
-            Usuário
-          </label>
-          <div className="relative">
-            <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 size-4" />
-            <input 
-              type="text" 
-              placeholder="Ex: joao.silva" 
-              className={`${authInput} pl-10`}
-              value={username} 
-              onChange={e => setUsername(e.target.value)} 
-              required 
-            />
-          </div>
-        </div>
+        <AuthField
+          label="Usuário"
+          icon={AtSign}
+          placeholder="Ex: joao.silva"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          error={errors.username}
+        />
 
-        <div className="flex flex-col gap-1">
-          <label className="text-xs font-bold text-gray-600 ml-1 tracking-wider">
-            Senha
-          </label>
-          <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 size-4" />
-            <input 
-              type="password" 
-              placeholder="••••••••••••" 
-              className={`${authInput} pl-10`}
-              value={password} 
-              onChange={e => setPassword(e.target.value)} 
-              required 
-            />
-          </div>
-        </div>
+        <AuthField
+          label="Senha"
+          icon={Lock}
+          type="password"
+          placeholder="••••••••••••"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+        />
 
         <button className={authButton} type="submit">
           Criar Conta
@@ -80,7 +82,9 @@ export default function RegisterForm() {
       </form>
 
       {status && (
-        <p className={`mt-4 text-center text-sm font-medium ${status.includes("sucesso") ? "text-green-600" : "text-red-500"}`}>
+        <p className={`mt-4 text-center text-sm font-medium ${
+          status.toLowerCase().includes("sucesso") ? "text-green-600" : "text-red-500"
+        }`}>
           {status}
         </p>
       )}

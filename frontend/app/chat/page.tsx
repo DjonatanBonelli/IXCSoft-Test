@@ -10,13 +10,7 @@ import ChatArea from '../../components/chat/ChatArea';
 import Notification from '../../components/chat/Notification';
 import ReconectingBanner from '../../components/chat/ReconectingBanner';
 import { chatStyles } from '../../components/ui/styles';
-
-interface User {
-  _id: string;
-  name: string;
-  username: string;
-  online: boolean;
-}
+import { User } from '@/lib/types/user';
 
 interface NotificationData {
   from: {
@@ -111,10 +105,11 @@ export default function ChatPage() {
       <ChatHeader />
       <div className={chatStyles.main}>
       <Sidebar
-        users={usersWithStatus}
-        activeUserId={activeUserId}
-        onSelectUser={handleSelectUser}
-      />
+          users={usersWithStatus}
+          activeUserId={activeUserId}
+          onSelectUser={handleSelectUser} 
+          notificationFromId={notification?.from._id} 
+        />
       <ChatArea
         activeUserId={activeUserId}
         activeUserName={activeUserName}

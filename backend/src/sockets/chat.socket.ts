@@ -16,7 +16,6 @@ export const chatSocket = (io: Server, socket: Socket, userId: string) => {
         from: userId as any,
         to: to as any,
         content: content.trim(),
-        read: false,
       });
 
       if (!message) {
@@ -36,7 +35,6 @@ export const chatSocket = (io: Server, socket: Socket, userId: string) => {
           username: (message.to as any)?.username || '',
         },
         content: message.content,
-        read: message.read,
         createdAt: message.createdAt,
       };
 
@@ -71,16 +69,4 @@ export const chatSocket = (io: Server, socket: Socket, userId: string) => {
     }
   });
 
-  socket.on('message:read', async (messageId: string) => {
-    try {
-      const { markAsRead } = require('../services/message.service');
-      await markAsRead(messageId, userId);
-      const mySockets = onlineUsers.get(userId);
-      mySockets?.forEach(socketId => {
-        io.to(socketId).emit('message:read:success', { messageId });
-      });
-    } catch (error) {
-      console.error('Erro ao marcar mensagem como lida:', error);
-    }
-  });
 };

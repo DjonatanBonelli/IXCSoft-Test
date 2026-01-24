@@ -1,16 +1,7 @@
 'use client';
 
+import { Message } from "@/lib/types/message";
 import { messageBubbleOwn, messageBubbleOther } from "../ui/styles";
-
-interface Message {
-  _id: string;
-  from: {
-    _id: string;
-    name: string;
-  };
-  content: string;
-  createdAt: string;
-}
 
 export default function MessageList({ messages, currentUserId }: { messages: Message[]; currentUserId?: string }) {
   

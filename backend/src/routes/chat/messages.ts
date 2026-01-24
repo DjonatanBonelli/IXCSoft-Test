@@ -1,14 +1,12 @@
 import { Router, Request, Response } from 'express';
-import { getMessages, getUnreadCount } from '../../services/message.service';
-import passport from 'passport';
+import { getMessages } from '../../services/message.service';
 
 const router = Router();
 
-router.use(passport.authenticate('jwt', { session: false }));
-
 router.get('/:otherUserId', async (req: Request, res: Response) => {
   try {
-    const userId = (req.user as any).userId;
+
+    const userId = (req as any).user?.userId;
     const { otherUserId } = req.params;
 
     const messages = await getMessages(userId, otherUserId);
@@ -16,17 +14,6 @@ router.get('/:otherUserId', async (req: Request, res: Response) => {
   } catch (error) {
     console.error('Erro ao buscar mensagens:', error);
     return res.status(500).json({ error: 'Erro ao buscar mensagens' });
-  }
-});
-
-router.get('/unread/count', async (req: Request, res: Response) => {
-  try {
-    const userId = (req.user as any).userId;
-    const count = await getUnreadCount(userId);
-    return res.json({ count });
-  } catch (error) {
-    console.error('Erro ao contar mensagens não lidas:', error);
-    return res.status(500).json({ error: 'Erro ao contar mensagens' });
   }
 });
 

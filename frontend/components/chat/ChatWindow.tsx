@@ -6,16 +6,7 @@ import { useAuth } from '../../app/providers/AuthProvider';
 import { getToken } from '../../lib/socket/api';
 import MessageList from './MessageList';
 import ChatInput from './ChatInput';
-import { User } from 'lucide-react';
-
-interface Message {
-  _id: string;
-  from: { _id: string; name: string; username: string };
-  to: { _id: string; name: string; username: string };
-  content: string;
-  read: boolean;
-  createdAt: string;
-}
+import { Message } from '@/lib/types/message';
 
 interface Props {
   toUserId: string;
@@ -45,7 +36,7 @@ export default function ChatWindow({ toUserId, toUserName, isOnline }: Props) {
     scrollToBottom();
   }, [messages]);
 
-  // Carregar mensagens do usuário selecionado
+  // Carrega mensagens do usuário selecionado
   useEffect(() => {
     const loadMessages = async () => {
       try {

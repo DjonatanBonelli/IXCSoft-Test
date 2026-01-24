@@ -21,6 +21,6 @@ export const loginUsuario = async (
     router.push('/chat');
   } catch (err) {
     console.error(err);
-    if (setStatus) setStatus('Erro ao realizar login');
+    if (setStatus) setStatus('Credenciais inválidas');
   }
 };

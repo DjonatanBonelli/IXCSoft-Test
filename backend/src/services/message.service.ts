@@ -5,7 +5,6 @@ export interface IMessage {
   from: Types.ObjectId;
   to: Types.ObjectId;
   content: string;
-  read?: boolean;
 }
 
 export const createMessage = async (messageData: IMessage) => {
@@ -25,20 +24,5 @@ export const getMessages = async (userId: string, otherUserId: string) => {
     .populate('from', 'name username')
     .populate('to', 'name username')
     .sort({ createdAt: 1 });
-};
-
-export const markAsRead = async (messageId: string, userId: string) => {
-  return await Message.findOneAndUpdate(
-    { _id: messageId, to: userId },
-    { read: true },
-    { new: true }
-  );
-};
-
-export const getUnreadCount = async (userId: string) => {
-  return await Message.countDocuments({
-    to: userId,
-    read: false,
-  });
 };
 

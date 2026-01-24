@@ -62,15 +62,19 @@ npm start
 ├── backend/                # Backend Node.js/Express
 │   ├── src/
 │   │   ├── server.ts       # Servidor HTTP e Socket.IO
+|   |   ├── auth/           # Estratégia Passport
+|   |   ├── config/         # Conexão Mongo
 │   │   ├── models/         # Modelos Mongoose
-│   │   ├── routes/         # Rotas da API
+│   │   ├── routes/         # Rotas de API
+|   |   ├── services/       # Handlers dos Modelos
 │   │   └── sockets/        # Handlers do Socket.IO
 │   ├── Dockerfile          # Dockerfile do backend
 │   └── package.json
 ├── frontend/               # Frontend Next.js (App Router)
 │   ├── app/                # Páginas e Rotas
 │   ├── components/         # Componentes React
-│   └── lib/                # Utilitários e Socket Client
+│   ├── lib/                # Utilitários e Socket Client
+|   └── proxy.ts            # Middleware de autenticação
 ├── docker-compose.yml      # Orquestração do Backend + MongoDB
 └── README.md
 ```
@@ -106,4 +110,5 @@ O suporte a Docker foi implementado seguindo os requisitos técnicos:
 1. Certifique-se de que os containers do Docker estão rodando (`docker ps`).
 2. Acesse **http://localhost:3000**.
 3. Registre um novo usuário.
-4. **Dica**: Abra uma janela anônima para registrar um segundo usuário e testar o chat em tempo real entre ambos.
+4. Faça login com o novo usuário.
+5. **Dica**: Abra uma janela anônima para registrar um segundo usuário e testar o chat em tempo real entre ambos.
