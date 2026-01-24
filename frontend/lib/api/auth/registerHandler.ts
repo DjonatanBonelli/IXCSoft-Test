@@ -1,11 +1,9 @@
 "use client";
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
-
 export const criarUsuario = async (name: string, username: string, password: string, setStatus?: (msg: string) => void) => {
   try {
     setStatus?.("Enviando...");
-    const res = await fetch(`${BACKEND_URL}/api/register`, {
+    const res = await fetch(`/api/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -16,12 +14,16 @@ export const criarUsuario = async (name: string, username: string, password: str
       credentials: "include",
     });
 
-    if (!res.ok) throw new Error("Erro ao criar usuário");
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || "Erro ao criar usuário");
+    }
     
-    setStatus?.("Usuário registrado!");
+    const data = await res.json();
+    setStatus?.(data.message || "Usuário registrado! Faça login para continuar.");
 
-  } catch (err) {
+  } catch (err: any) {
     console.error(err);
-    setStatus?.("Erro ao criar usuário");
+    setStatus?.(err.message || "Erro ao criar usuário");
   }
 };

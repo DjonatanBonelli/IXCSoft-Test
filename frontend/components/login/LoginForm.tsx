@@ -4,17 +4,21 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authInput, authButton } from "../ui/styles";
 import { loginUsuario } from "../../lib/api/auth/loginHandler"; 
+import { useAuth } from '../../app/providers/AuthProvider';
 
 export default function LoginForm() {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [senha, setSenha] = useState("");
   const [status, setStatus] = useState("");
+  const { refreshUser } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await loginUsuario(username, senha, router, setStatus);
+    await loginUsuario(username, senha, router, refreshUser, setStatus);
   };
+
+  const isSuccess = status.toLowerCase().includes("sucesso");
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
@@ -51,7 +55,11 @@ export default function LoginForm() {
         Acessar <span className="text-xl">→</span>
       </button>
 
-      {status && <p className="text-sm mt-2 text-red-600">{status}</p>}
+      {status && (
+        <p className={`text-sm mt-2 font-semibold ${isSuccess ? "text-green-600" : "text-red-600"}`}>
+          {status}
+        </p>
+      )}
     </form>
   );
 }

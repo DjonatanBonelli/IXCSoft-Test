@@ -1,5 +1,4 @@
 import { Request, Response } from "express";
-import jwt from "jsonwebtoken";
 import User from "../../models/user";
 
 interface RegisterInput {
@@ -17,7 +16,7 @@ export async function register(req: Request, res: Response) {
     if (exists) {
       return res
         .status(409)
-        .json({ error: "Nome de usuário indisponível" });
+        .json({ error: "Username indisponível" });
     }
 
     const user = await User.create({
@@ -26,23 +25,10 @@ export async function register(req: Request, res: Response) {
       password,
     });
 
-    const token = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET as string,
-      { expiresIn: "24h" }
-    );
-
-    return res
-      .status(201)
-      .cookie("jwt", token, {
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: 24 * 3600 * 1000,
-      })
-      .json({
-        token,
-        user_id: user._id,
-      });
+    return res.status(201).json({
+      user_id: user._id,
+      message: "Usuário criado com sucesso. Faça login para continuar.",
+    });
 
   } catch (err) {
     console.error("Erro ao registrar usuário:", err);

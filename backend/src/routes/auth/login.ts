@@ -4,16 +4,16 @@ import User from "../../models/user";
 
 interface LoginInput {
   username: string;
-  senha: string;
+  password: string;
 }
 
 export async function login(req: Request, res: Response) {
-  const { username, senha } = req.body as LoginInput;
+  const { username, password } = req.body as LoginInput;
 
   try {
     const user = await User.findOne({
       username,
-      password: senha,
+      password,
     }).lean();
 
     if (!user) {

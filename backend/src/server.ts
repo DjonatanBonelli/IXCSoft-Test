@@ -3,7 +3,7 @@ import app from "./app";
 import { connectDB } from "./config/db";
 import { initSocket } from "./sockets";
  
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.BACKEND_PORT;
 
 async function startServer() {
   await connectDB();

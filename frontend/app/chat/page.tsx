@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import ChatWindow from '../../components/chat/ChatWindow';
-import UserList from '../../components/chat/UserList';
-import Notification from '../../components/chat/Notification';
 import { useSocket } from '../../app/providers/SocketProvider';
-import { useAuth } from '../../app/providers/AuthProvider';
-import { api, getToken } from '../../lib/socket/api';
-import { disconnectSocket } from '../../lib/socket/socket';
+import { getToken } from '../../lib/socket/api';
+import ChatHeader from '../../components/chat/ChatHeader';
+import Sidebar from '../../components/chat/Sidebar';
+import ChatArea from '../../components/chat/ChatArea';
+import Notification from '../../components/chat/Notification';
+import ReconectingBanner from '../../components/chat/ReconectingBanner';
+import { chatStyles } from '../../components/ui/styles';
 
 interface User {
   _id: string;
@@ -29,204 +30,99 @@ interface NotificationData {
 export default function ChatPage() {
   const router = useRouter();
   const { socket, connected } = useSocket();
-  const { logout, user } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
+  const [onlineIds, setOnlineIds] = useState<Set<string>>(new Set());
   const [activeUserId, setActiveUserId] = useState<string | null>(null);
   const [activeUserName, setActiveUserName] = useState<string>('');
   const [notification, setNotification] = useState<NotificationData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const handleLogout = async () => {
-    // Desconectar socket
-    disconnectSocket();
-    // Fazer logout
-    await logout();
-    // Redirecionar para login
-    router.push('/login');
-  };
-
-  // Carregar lista de usuários
+  // Carregar usuários
   useEffect(() => {
     const loadUsers = async () => {
       try {
         const token = await getToken();
+        if (!token) return router.push('/login');
 
-        if (!token) {
-          router.push('/login');
-          return;
-        }
-        
-        const response = await fetch(`/api/users`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
+        const res = await fetch(`/api/chat/users`, {
+          headers: { Authorization: `Bearer ${token}` },
           credentials: 'include',
         });
 
-        if (response.ok) {
-          const data = await response.json();
-          setUsers(data);
-        } else if (response.status === 401) {
-          router.push('/login');
-        }
-      } catch (error) {
-        console.error('Erro ao carregar usuários:', error);
+        if (res.ok) {
+          const data: User[] = await res.json();
+          setUsers(data.map(u => ({ ...u, online: false })));
+        } else if (res.status === 401) router.push('/login');
+      } catch (err) {
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
-
     loadUsers();
   }, [router]);
+  
+  const usersWithStatus = users.map(u => ({
+    ...u,
+    online: onlineIds.has(u._id),
+  }));
 
-  // Escutar eventos de socket
+  //console.log(onlineIds )
+
   useEffect(() => {
     if (!socket) return;
+  
+    socket.emit('request:online-users');
+  
+    socket.on('users:online', ids => setOnlineIds(new Set(ids)));
+    socket.on('user:online', id =>
+      setOnlineIds(prev => new Set(prev).add(id))
+    );
+    socket.on('user:offline', id =>
+      setOnlineIds(prev => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      })
+    );
 
-    const handleUserOnline = (userId: string) => {
-      setUsers((prev) =>
-        prev.map((user) =>
-          user._id === userId ? { ...user, online: true } : user
-        )
-      );
-    };
-
-    const handleUserOffline = (userId: string) => {
-      setUsers((prev) =>
-        prev.map((user) =>
-          user._id === userId ? { ...user, online: false } : user
-        )
-      );
-    };
-
-    const handleUsersOnline = (userIds: string[]) => {
-      setUsers((prev) =>
-        prev.map((user) => ({
-          ...user,
-          online: userIds.includes(user._id),
-        }))
-      );
-    };
-
-    const handleNewMessage = (notificationData: NotificationData) => {
-      setNotification(notificationData);
-    };
-
-    socket.on('user:online', handleUserOnline);
-    socket.on('user:offline', handleUserOffline);
-    socket.on('users:online', handleUsersOnline);
-    socket.on('notification:new_message', handleNewMessage);
-
+    socket.on('notification:new_message', (data: NotificationData) => {
+    setNotification(data);
+    });
+  
     return () => {
-      socket.off('user:online', handleUserOnline);
-      socket.off('user:offline', handleUserOffline);
-      socket.off('users:online', handleUsersOnline);
-      socket.off('notification:new_message', handleNewMessage);
+      socket.off('users:online');
+      socket.off('user:online');
+      socket.off('user:offline');
+      socket.off('notification:new_message');
     };
-  }, [socket]);
+  }, [socket, activeUserId]);
 
-  const handleSelectUser = (userId: string, userName: string) => {
-    setActiveUserId(userId);
-    setActiveUserName(userName);
+  const handleSelectUser = (id: string, name: string) => {
+    setActiveUserId(id);
+    setActiveUserName(name);
     setNotification(null);
   };
 
-  if (loading) {
-    return <div style={{ padding: '20px' }}>Carregando...</div>;
-  }
+  if (loading) return <div className={chatStyles.loading}>Carregando...</div>;
 
   return (
-    <div style={{ display: 'flex', height: '100vh', gap: 0, flexDirection: 'column' }}>
-      {/* Header com informações do usuário e botão de logout */}
-      <div
-        style={{
-          padding: '12px 16px',
-          borderBottom: '1px solid #eee',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          backgroundColor: '#f8f9fa',
-        }}
-      >
-        <div>
-          <div style={{ fontWeight: 'bold', fontSize: '16px' }}>
-            {user?.name || 'Usuário'}
-          </div>
-          <div style={{ fontSize: '12px', color: '#666' }}>
-            @{user?.username || ''}
-          </div>
-        </div>
-        <button
-          onClick={handleLogout}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#dc3545',
-            color: 'white',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px',
-            fontWeight: '500',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = '#c82333';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = '#dc3545';
-          }}
-        >
-          Sair
-        </button>
-      </div>
-
-      <div style={{ display: 'flex', flex: 1, gap: 0, overflow: 'hidden' }}>
-        <UserList
-          users={users}
-          onSelect={handleSelectUser}
-          selectedUserId={activeUserId}
-        />
-
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-          {activeUserId ? (
-            <ChatWindow toUserId={activeUserId} toUserName={activeUserName} />
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                height: '100%',
-                color: '#666',
-              }}
-            >
-              Selecione um usuário para começar a conversar
-            </div>
-          )}
-        </div>
-      </div>
-
-      <Notification
-        message={notification}
-        onClose={() => setNotification(null)}
+    <div className={chatStyles.container}>
+      <ChatHeader />
+      <div className={chatStyles.main}>
+      <Sidebar
+        users={usersWithStatus}
+        activeUserId={activeUserId}
+        onSelectUser={handleSelectUser}
       />
-
-      {!connected && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: '20px',
-            right: '20px',
-            backgroundColor: '#ffc107',
-            color: '#000',
-            padding: '12px 16px',
-            borderRadius: '8px',
-            fontSize: '14px',
-          }}
-        >
-          Reconectando...
-        </div>
-      )}
+      <ChatArea
+        activeUserId={activeUserId}
+        activeUserName={activeUserName}
+        onlineIds={onlineIds}
+      />
+      </div>
+      <Notification message={notification} onClose={() => setNotification(null)} />
+      <ReconectingBanner connected={connected} />
     </div>
   );
 }

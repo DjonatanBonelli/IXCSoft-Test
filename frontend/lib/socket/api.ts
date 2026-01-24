@@ -1,10 +1,8 @@
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
-
 export const api = async (
   url: string,
   options: RequestInit = {}
 ) => {
-  const res = await fetch(`${BACKEND_URL}${url}`, {
+  const res = await fetch(`${url}`, {
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
@@ -23,7 +21,7 @@ export const api = async (
 
 export const getToken = async (): Promise<string | null> => {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/auth/socket-token`, {
+    const res = await fetch(`/api/auth/socket-token`, {
       credentials: 'include',
     });
 

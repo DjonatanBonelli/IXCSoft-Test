@@ -3,7 +3,7 @@ import passport from '../../auth/passport';
 import User from '../../models/user';
 
 export const me = [
-  passport.authenticate('jwt', { session: false }),
+  
   async (req: Request & { user?: any }, res: Response) => {
     try {
       const userId = req.user?.userId;

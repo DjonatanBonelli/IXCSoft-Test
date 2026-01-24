@@ -1,5 +1,4 @@
 import User from '../models/user';
-import { Types } from 'mongoose';
 
 export const getAllUsers = async (excludeUserId?: string) => {
   const query = excludeUserId ? { _id: { $ne: excludeUserId } } : {};

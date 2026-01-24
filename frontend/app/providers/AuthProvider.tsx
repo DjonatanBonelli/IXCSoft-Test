@@ -32,9 +32,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const checkAuth = async () => {
     try {
-      const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
       
-      const res = await fetch(`${BACKEND_URL}/api/auth/me`, {
+      const res = await fetch(`/api/auth/me`, {
         credentials: "include",
       });
 
@@ -65,25 +64,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     try {
-      const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
-      
-      // Chamar rota de logout no backend para limpar o cookie
-      await fetch(`${BACKEND_URL}/api/auth/logout`, {
+
+      await fetch(`/api/auth/logout`, {
         method: 'POST',
         credentials: 'include',
       });
-      
-      // Limpar estado local
+
       setUser(null);
     } catch (err) {
       console.error("Erro ao fazer logout:", err);
-      // Mesmo com erro, limpa o estado local
       setUser(null);
     }
   };
 
   useEffect(() => {
     checkAuth();
+  }, []);
+
+  useEffect(() => {
+    console.log('AuthProvider mounted');
   }, []);
 
   return (

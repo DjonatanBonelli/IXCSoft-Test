@@ -383,30 +383,8 @@ socket.on('message:receive', (message: Message) => {
 
 #### Frontend: (Implementação futura)
 ```typescript
-// Quando usuário começa a digitar
-socket.emit('typing:start', toUserId);
-
-// Quando para de digitar
-socket.emit('typing:stop', toUserId);
-```
 
 #### Backend: `backend/src/sockets/presence.socket.ts`
-
-```typescript
-socket.on('typing:start', (toUserId: string) => {
-  socket.to(toUserId).emit('typing:start', userId);
-});
-
-socket.on('typing:stop', (toUserId: string) => {
-  socket.to(toUserId).emit('typing:stop', userId);
-});
-```
-
-**Fluxo:**
-1. Usuário A começa a digitar
-2. Emite `typing:start` com ID do destinatário
-3. Backend reenvia para o socket do destinatário
-4. Destinatário vê indicador "Usuário está digitando..."
 
 **Nota:** `socket.to(userId)` não funciona diretamente - precisa usar `socketId`. Esta implementação precisa ser corrigida.
 
@@ -607,8 +585,6 @@ Map<string, string>  // userId → socketId
 ### Cliente → Servidor
 - `message:send` - Enviar mensagem
 - `message:read` - Marcar como lida
-- `typing:start` - Começar a digitar
-- `typing:stop` - Parar de digitar
 
 ### Servidor → Cliente
 - `message:receive` - Nova mensagem recebida

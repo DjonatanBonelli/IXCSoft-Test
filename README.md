@@ -218,19 +218,17 @@ E usar `npm run dev` no Dockerfile ou via comando.
 - `GET /api/auth/socket-token` - Obter token para Socket.IO
 
 ### Mensagens
-- `GET /api/messages/:otherUserId` - Buscar mensagens entre usuários
-- `GET /api/messages/unread/count` - Contar mensagens não lidas
+- `GET /api/chat/messages/:otherUserId` - Buscar mensagens entre usuários
+- `GET /api/chat/messages/unread/count` - Contar mensagens não lidas
 
 ### Usuários
-- `GET /api/users` - Listar todos os usuários
+- `GET /api/chat/users` - Listar todos os usuários
 
 ## 🔌 WebSocket Events
 
 ### Cliente → Servidor
 - `message:send` - Enviar mensagem
 - `message:read` - Marcar mensagem como lida
-- `typing:start` - Indicar que está digitando
-- `typing:stop` - Parar de indicar digitação
 
 ### Servidor → Cliente
 - `message:receive` - Nova mensagem recebida

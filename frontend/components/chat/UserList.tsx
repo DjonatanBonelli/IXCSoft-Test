@@ -21,8 +21,7 @@ export default function UserList({
   }
 
   return (
-    <div className="w-80 border-r border-gray-100 flex flex-col bg-white">
-      <div className="p-6 font-black text-2xl text-gray-900 tracking-tight">Mensagens</div>
+    <div className="min-w-[22rem] border-r border-gray-100 flex flex-col bg-white">
       <div className="flex-1 overflow-y-auto px-4 space-y-2">
         {users.map((user) => (
           <div
@@ -34,7 +33,7 @@ export default function UserList({
           >
             <div className="relative">
               <div className="w-12 h-12 rounded-full bg-gray-200 overflow-hidden">
-                <img src={`https://ui-avatars.com/api/?name=${user.name}&background=random`} alt={user.name} />
+                <img src={`https://ui-avatars.com/api/?name=${user.name}`} alt={user.name} />
               </div>
               {user.online && <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>}
             </div>

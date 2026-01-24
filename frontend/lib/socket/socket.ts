@@ -1,29 +1,18 @@
 import { io, Socket } from 'socket.io-client';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
+const BACKEND_URL =
+  process.env.NEXT_PUBLIC_BACKEND_URL;
 
 let socket: Socket | null = null;
 
-export const getSocket = (token: string | null) => {
-  if (!token) {
-    if (socket) {
-      socket.disconnect();
-      socket = null;
-    }
-    return null;
-  }
-
-  if (socket?.connected) {
-    return socket;
-  }
-
+export const getSocket = (token: string) => {
   if (socket) {
-    socket.disconnect();
-    socket = null;
+    return socket; 
   }
 
   socket = io(BACKEND_URL, {
     auth: { token },
+    withCredentials: true,
     transports: ['websocket', 'polling'],
   });
 

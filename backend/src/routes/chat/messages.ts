@@ -1,13 +1,11 @@
 import { Router, Request, Response } from 'express';
-import { getMessages, getUnreadCount } from '../services/message.service';
+import { getMessages, getUnreadCount } from '../../services/message.service';
 import passport from 'passport';
 
 const router = Router();
 
-// Middleware de autenticação
 router.use(passport.authenticate('jwt', { session: false }));
 
-// Buscar mensagens entre dois usuários
 router.get('/:otherUserId', async (req: Request, res: Response) => {
   try {
     const userId = (req.user as any).userId;
@@ -21,7 +19,6 @@ router.get('/:otherUserId', async (req: Request, res: Response) => {
   }
 });
 
-// Contar mensagens não lidas
 router.get('/unread/count', async (req: Request, res: Response) => {
   try {
     const userId = (req.user as any).userId;

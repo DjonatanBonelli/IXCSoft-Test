@@ -2,13 +2,12 @@ require('dotenv').config();
 import passport from 'passport';
 import { Strategy as JwtStrategy, ExtractJwt } from 'passport-jwt';
 
-const JWT_SECRET = process.env.JWT_SECRET || '';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!JWT_SECRET) {
   throw new Error('JWT_SECRET não configurado');
 }
 
-// Função para extrair JWT do cookie ou do header Authorization
 const cookieExtractor = (req: any) => {
   let token = null;
   if (req && req.cookies) {
@@ -17,7 +16,7 @@ const cookieExtractor = (req: any) => {
   return token;
 };
 
-// Estratégia que tenta primeiro o cookie, depois o header Authorization
+// Tenta primeiro o cookie e depois o header Authorization
 passport.use(
   new JwtStrategy(
     {
