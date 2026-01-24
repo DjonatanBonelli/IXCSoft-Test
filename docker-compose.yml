@@ -24,9 +24,10 @@ services:
       - "3001:3001"
     environment:
       - NODE_ENV=production
-      - PORT=3001
-      - MONGO_URI=mongodb://mongodb:27017/chat-app
-      - JWT_SECRET=${JWT_SECRET:-your-secret-key-change-in-production}
+      - BACKEND_PORT=3001
+      - NEXT_PUBLIC_BACKEND_URL=http://localhost:3001
+      - MONGO_URL=mongodb://mongodb:27017/chat-app
+      - JWT_SECRET=7ae74f56dcae0ea2c5c7223f9da896d11d28b7f000433b382d950dafac735443
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3000}
     depends_on:
       - mongodb
